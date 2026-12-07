@@ -1,0 +1,22 @@
+[package]
+name = "laravel-rust-knowledge-base"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Multilingual knowledge base for Laravel for Rust: category tree, versioned articles, collections, audiences, help center and article assets"
+license = "MIT"
+repository = "https://github.com/jeffersongoncalves/laravel-rust-knowledge-base"
+keywords = ["laravel", "knowledge-base", "help-center", "i18n", "docs"]
+
+[dependencies]
+laravel-rust = { version = "0.2.0", default-features = false, features = ["database"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+futures-util = "0.3"
+infer = "0.19"
+imagesize = "0.13"
+lol_html = "2"
+
+[dev-dependencies]
+laravel-rust = { version = "0.2.0", default-features = false, features = ["database-sqlite"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
