@@ -24,7 +24,7 @@ Rust port of [jeffersongoncalves/laravel-knowledge-base](https://github.com/jeff
 
 ```toml
 [dependencies]
-laravel-rust-knowledge-base = "0.1"
+jeffersongoncalves-laravel-rust-knowledge-base = "0.1"
 ```
 
 ```rust
