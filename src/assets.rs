@@ -293,41 +293,37 @@ pub async fn resolve_assets(
     let prefix = settings().route_prefix.trim_matches('/').to_owned();
     let out = rewrite_str(
         content,
-        RewriteStrSettings {
-            element_content_handlers: vec![
-                element!("img[data-id]", |el| {
-                    let id = el.get_attribute("data-id").unwrap_or_default();
-                    let id = id.trim();
-                    if id.is_empty() {
-                        return Ok(()); // content from before assets
-                    }
-                    match urls.get(id) {
-                        Some(url) => el.set_attribute("src", url)?,
-                        None if for_public => el.remove(),
-                        None => {}
-                    }
-                    Ok(())
-                }),
-                element!("a", |el| {
-                    let Some((asset, _)) = link_reference(
-                        el.get_attribute("data-kb-asset"),
-                        el.get_attribute("href"),
-                        &assets,
-                        a,
-                        &prefix,
-                    ) else {
-                        return Ok(()); // an ordinary link
-                    };
-                    match asset.and_then(|asset| urls.get(&asset.uuid)) {
-                        Some(url) => el.set_attribute("href", url)?,
-                        None if for_public => el.remove_and_keep_content(),
-                        None => {}
-                    }
-                    Ok(())
-                }),
-            ],
-            ..RewriteStrSettings::new()
-        },
+        RewriteStrSettings::new()
+            .append_element_content_handler(element!("img[data-id]", |el| {
+                let id = el.get_attribute("data-id").unwrap_or_default();
+                let id = id.trim();
+                if id.is_empty() {
+                    return Ok(()); // content from before assets
+                }
+                match urls.get(id) {
+                    Some(url) => el.set_attribute("src", url)?,
+                    None if for_public => el.remove(),
+                    None => {}
+                }
+                Ok(())
+            }))
+            .append_element_content_handler(element!("a", |el| {
+                let Some((asset, _)) = link_reference(
+                    el.get_attribute("data-kb-asset"),
+                    el.get_attribute("href"),
+                    &assets,
+                    a,
+                    &prefix,
+                ) else {
+                    return Ok(()); // an ordinary link
+                };
+                match asset.and_then(|asset| urls.get(&asset.uuid)) {
+                    Some(url) => el.set_attribute("href", url)?,
+                    None if for_public => el.remove_and_keep_content(),
+                    None => {}
+                }
+                Ok(())
+            })),
     )
     .map_err(|e| laravel::Error::msg(e.to_string()))?;
     Ok(out)
@@ -401,40 +397,36 @@ fn scan(content: &str, assets: &[ArticleAsset], a: &Article) -> (Vec<String>, Ve
     let prefix = settings().route_prefix.trim_matches('/').to_owned();
     let _ = rewrite_str(
         content,
-        RewriteStrSettings {
-            element_content_handlers: vec![
-                element!("img[data-id]", |el| {
-                    let id = el
-                        .get_attribute("data-id")
-                        .unwrap_or_default()
-                        .trim()
-                        .to_owned();
-                    if !id.is_empty() {
-                        match assets.iter().find(|asset| asset.uuid == id) {
-                            Some(asset) => add(true, asset.uuid.clone()),
-                            None => add(false, id),
-                        }
+        RewriteStrSettings::new()
+            .append_element_content_handler(element!("img[data-id]", |el| {
+                let id = el
+                    .get_attribute("data-id")
+                    .unwrap_or_default()
+                    .trim()
+                    .to_owned();
+                if !id.is_empty() {
+                    match assets.iter().find(|asset| asset.uuid == id) {
+                        Some(asset) => add(true, asset.uuid.clone()),
+                        None => add(false, id),
                     }
-                    Ok::<(), Handler>(())
-                }),
-                element!("a", |el| {
-                    if let Some((asset, identifier)) = link_reference(
-                        el.get_attribute("data-kb-asset"),
-                        el.get_attribute("href"),
-                        assets,
-                        a,
-                        &prefix,
-                    ) {
-                        match asset {
-                            Some(asset) => add(true, asset.uuid.clone()),
-                            None => add(false, identifier),
-                        }
+                }
+                Ok::<(), Handler>(())
+            }))
+            .append_element_content_handler(element!("a", |el| {
+                if let Some((asset, identifier)) = link_reference(
+                    el.get_attribute("data-kb-asset"),
+                    el.get_attribute("href"),
+                    assets,
+                    a,
+                    &prefix,
+                ) {
+                    match asset {
+                        Some(asset) => add(true, asset.uuid.clone()),
+                        None => add(false, identifier),
                     }
-                    Ok(())
-                }),
-            ],
-            ..RewriteStrSettings::new()
-        },
+                }
+                Ok(())
+            })),
     );
     found.into_inner()
 }
