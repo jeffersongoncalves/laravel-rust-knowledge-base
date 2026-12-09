@@ -1524,6 +1524,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
+name = "jeffersongoncalves-laravel-rust-knowledge-base"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "imagesize",
+ "infer 0.22.0",
+ "laravel-rust",
+ "lol_html",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "jiff"
 version = "0.2.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2039,20 +2053,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "laravel-rust-knowledge-base"
-version = "0.1.0"
-dependencies = [
- "futures-util",
- "imagesize",
- "infer 0.22.0",
- "laravel-rust",
- "lol_html",
- "serde",
- "serde_json",
- "tokio",
 ]
 
 [[package]]
